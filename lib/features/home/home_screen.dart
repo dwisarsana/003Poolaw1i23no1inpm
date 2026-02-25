@@ -6,6 +6,7 @@ import 'package:pool_ai/features/history/history_screen.dart';
 import 'package:pool_ai/features/settings/settings_screen.dart';
 import 'package:pool_ai/mock/mock_pool_styles.dart';
 import 'package:pool_ai/widgets/aqua_glass_container.dart';
+import 'package:pool_ai/widgets/atmospheric_background.dart';
 import 'package:pool_ai/widgets/infinity_comparison_slider.dart';
 import 'package:pool_ai/widgets/wave_animated_button.dart';
 
@@ -79,23 +80,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       body: Stack(
         children: [
           // Animated Background
-          AnimatedBuilder(
-            animation: _backgroundController,
-            builder: (context, child) {
-              return Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color.lerp(AppColors.lightBackgroundStart, AppColors.crystalAquaBlue.withOpacity(0.1), _backgroundController.value)!,
-                      Color.lerp(AppColors.lightBackgroundEnd, AppColors.sunlightGold.withOpacity(0.1), _backgroundController.value)!,
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+          const Positioned.fill(child: AtmosphericBackground()),
 
           SafeArea(
             child: SingleChildScrollView(

@@ -3,6 +3,7 @@ import 'package:pool_ai/core/constants/app_colors.dart';
 import 'package:pool_ai/core/storage/storage_service.dart';
 import 'package:pool_ai/main.dart'; // Import main.dart
 import 'package:pool_ai/widgets/aqua_glass_container.dart';
+import 'package:pool_ai/widgets/atmospheric_background.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({Key? key}) : super(key: key);
@@ -34,9 +35,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _toggleTheme(bool value) {
     setState(() => _isDarkMode = value);
-    // StorageService update is handled in main.dart toggleTheme method if we switch to that.
-    // Or we can call it here and main.dart reloads?
-    // main.dart toggleTheme handles storage update.
     PoolAIApp.toggleTheme(context);
   }
 
@@ -60,37 +58,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
           "Resort Control Panel",
           style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 20),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
-          onPressed: () => Navigator.of(context).pop(),
+        leading: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.2),
+            shape: BoxShape.circle,
+          ),
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
       ),
       body: Stack(
         children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.white, AppColors.lightBackgroundEnd],
-              ),
-            ),
-          ),
+          const Positioned.fill(child: AtmosphericBackground()),
 
           SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
                 _buildSectionTitle("Appearance"),
-                AquaGlassContainer(
-                  padding: EdgeInsets.zero,
-                  child: SwitchListTile(
-                    title: const Text("Deep Ocean Mode"),
-                    subtitle: const Text("Switch to dark theme"),
-                    value: _isDarkMode,
-                    onChanged: _toggleTheme,
-                    activeColor: AppColors.deepOceanBlue,
-                  ),
+                _buildGlassSwitch(
+                  title: "Deep Ocean Mode",
+                  subtitle: "Switch to dark theme",
+                  value: _isDarkMode,
+                  onChanged: _toggleTheme,
+                  activeColor: AppColors.deepOceanBlue,
                 ),
 
                 const SizedBox(height: 24),
@@ -100,12 +94,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: _resortModes.map((mode) {
-                      return RadioListTile<String>(
-                        title: Text(mode),
-                        value: mode,
-                        groupValue: _resortMode,
-                        onChanged: (val) => _setResortMode(val!),
-                        activeColor: AppColors.crystalAquaBlue,
+                      final isSelected = _resortMode == mode;
+                      return GestureDetector(
+                        onTap: () => _setResortMode(mode),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppColors.crystalAquaBlue.withOpacity(0.2) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: isSelected ? Border.all(color: AppColors.crystalAquaBlue.withOpacity(0.5)) : null,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                                color: isSelected ? AppColors.crystalAquaBlue : AppColors.textDark.withOpacity(0.5),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                mode,
+                                style: TextStyle(
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                  color: AppColors.textDark
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -114,27 +130,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 _buildSectionTitle("System"),
-                AquaGlassContainer(
-                  padding: EdgeInsets.zero,
-                  child: SwitchListTile(
-                    title: const Text("Premium Simulation"),
-                    subtitle: const Text("Unlock advanced features"),
-                    value: _isPremium,
-                    onChanged: _togglePremium,
-                    activeColor: AppColors.sunlightGold,
-                  ),
+                _buildGlassSwitch(
+                  title: "Premium Simulation",
+                  subtitle: "Unlock advanced features",
+                  value: _isPremium,
+                  onChanged: _togglePremium,
+                  activeColor: AppColors.sunlightGold,
                 ),
 
                 const SizedBox(height: 40),
 
                 Center(
                   child: Text(
-                    "Pool AI v1.0.0",
-                    style: TextStyle(color: Colors.grey[400], fontSize: 12),
+                    "Pool AI v1.1.0",
+                    style: TextStyle(color: AppColors.textDark.withOpacity(0.3), fontSize: 12),
                   ),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGlassSwitch({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required Function(bool) onChanged,
+    required Color activeColor,
+  }) {
+    return AquaGlassContainer(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 4),
+              Text(subtitle, style: TextStyle(color: AppColors.textDark.withOpacity(0.5), fontSize: 12)),
+            ],
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: activeColor,
+            activeTrackColor: activeColor.withOpacity(0.3),
           ),
         ],
       ),

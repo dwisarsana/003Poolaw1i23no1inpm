@@ -54,9 +54,16 @@ class _ProductionFlowState extends State<ProductionFlow> {
             }
           },
         ),
-        title: Text(
-          "Stage ${_currentStage + 1}/4",
-          style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 18),
+        title: AnimatedSwitcher(
+          duration: 300.ms,
+          child: Text(
+            "Stage ${_currentStage + 1}/4",
+            key: ValueKey(_currentStage),
+            style: Theme.of(context).textTheme.displayMedium?.copyWith(
+              fontSize: 18,
+              color: AppColors.textDark.withOpacity(0.7)
+            ),
+          ),
         ),
       ),
       body: Stack(
@@ -74,10 +81,12 @@ class _ProductionFlowState extends State<ProductionFlow> {
 
           SafeArea(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 500),
+              duration: const Duration(milliseconds: 600),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeOutCubic,
               transitionBuilder: (child, animation) {
                 return FadeTransition(opacity: animation, child: SlideTransition(
-                  position: Tween<Offset>(begin: const Offset(0.2, 0), end: Offset.zero).animate(animation),
+                  position: Tween<Offset>(begin: const Offset(0.1, 0), end: Offset.zero).animate(animation),
                   child: child,
                 ));
               },
@@ -136,7 +145,6 @@ class _ProductionFlowState extends State<ProductionFlow> {
       default:
         return Container();
     }
-    return Container();
   }
 }
 
@@ -168,86 +176,158 @@ class _Stage1ImportState extends State<_Stage1Import> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             "Import Your Space",
-            style: Theme.of(context).textTheme.displayLarge,
+            style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 32),
             textAlign: TextAlign.center,
-          ).animate().fadeIn().moveY(begin: -20, end: 0),
+          ).animate().fadeIn().moveY(begin: -30, end: 0, curve: Curves.easeOutCubic),
+
           const SizedBox(height: 16),
+
           Text(
             "Upload a photo of your outdoor area.",
-            style: Theme.of(context).textTheme.bodyLarge,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: AppColors.textDark.withOpacity(0.6),
+              height: 1.5,
+            ),
             textAlign: TextAlign.center,
-          ).animate().fadeIn(delay: 200.ms),
-          const SizedBox(height: 40),
+          ).animate().fadeIn(delay: 200.ms).moveY(begin: -10, end: 0),
+
+          const SizedBox(height: 60),
 
           GestureDetector(
             onTap: _selectImage,
-            child: AquaGlassContainer(
-              height: 300,
-              child: _isAnalyzing
-                  ? const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(color: AppColors.crystalAquaBlue),
-                          SizedBox(height: 16),
-                          Text("Analyzing terrain..."),
-                        ],
-                      ),
-                    )
-                  : _imageSelected
-                      ? Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Container(
-                              color: Colors.grey[300],
-                              child: const Icon(Icons.image, size: 80, color: Colors.grey),
-                            ),
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                color: Colors.black54,
-                                child: const Text("Image Selected", style: TextStyle(color: Colors.white)),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.add_a_photo, size: 60, color: AppColors.crystalAquaBlue),
-                            const SizedBox(height: 16),
-                            Text(
-                              "Tap to Upload",
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
-            ),
-          ).animate().scale(delay: 400.ms),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Ripple Rings
+                if (_isAnalyzing) ...[
+                  Container(
+                    width: 280,
+                    height: 380,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(40),
+                      border: Border.all(color: AppColors.crystalAquaBlue.withOpacity(0.3), width: 1),
+                    ),
+                  ).animate(onPlay: (c) => c.repeat()).scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 1.5.seconds).fadeOut(),
+                ],
 
-          const SizedBox(height: 40),
+                // Portal Frame
+                AquaGlassContainer(
+                  height: 350,
+                  width: double.infinity,
+                  borderRadius: BorderRadius.circular(40),
+                  child: _isAnalyzing
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const CircularProgressIndicator(color: AppColors.crystalAquaBlue),
+                              const SizedBox(height: 24),
+                              Text(
+                                "Analyzing terrain...",
+                                style: TextStyle(
+                                  color: AppColors.textDark.withOpacity(0.7),
+                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.w600
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : _imageSelected
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(30),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Container(color: Colors.grey[300]),
+                                  const Center(
+                                    child: Icon(Icons.check_circle, color: AppColors.crystalAquaBlue, size: 60),
+                                  ),
+                                  // Scanning Wave
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.white.withOpacity(0.0),
+                                          AppColors.crystalAquaBlue.withOpacity(0.2),
+                                          Colors.white.withOpacity(0.0),
+                                        ],
+                                      ),
+                                    ),
+                                  ).animate(onPlay: (c) => c.repeat()).moveY(begin: -350, end: 350, duration: 2.seconds),
+                                ],
+                              ),
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(20),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.crystalAquaBlue.withOpacity(0.1),
+                                  ),
+                                  child: const Icon(Icons.add_a_photo_outlined, size: 40, color: AppColors.crystalAquaBlue),
+                                ),
+                                const SizedBox(height: 24),
+                                Text(
+                                  "Tap to Upload",
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                ),
+              ],
+            ),
+          ).animate().scale(delay: 400.ms, duration: 600.ms, curve: Curves.easeOutBack),
+
+          const SizedBox(height: 60),
 
           if (_imageSelected)
             WaveAnimatedButton(
               text: "Next Stage",
               onTap: widget.onNext,
-            ).animate().fadeIn().moveY(begin: 20, end: 0),
+            ).animate().fadeIn().moveY(begin: 30, end: 0, curve: Curves.easeOutCubic),
         ],
       ),
     );
   }
 }
 
-// --- STAGE 2: STRUCTURE ---
-class _Stage2Structure extends StatelessWidget {
+// --- STAGE 2: STRUCTURE (Refactored) ---
+class _Stage2Structure extends StatefulWidget {
   final Function(PoolStyle) onSelect;
   const _Stage2Structure({Key? key, required this.onSelect}) : super(key: key);
+
+  @override
+  State<_Stage2Structure> createState() => _Stage2StructureState();
+}
+
+class _Stage2StructureState extends State<_Stage2Structure> {
+  late PageController _pageController;
+  int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.75);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -257,66 +337,84 @@ class _Stage2Structure extends StatelessWidget {
           padding: const EdgeInsets.all(24.0),
           child: Text(
             "Choose Pool Style",
-            style: Theme.of(context).textTheme.displayLarge,
+            style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
           ),
         ),
         Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.8,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-            ),
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) => setState(() => _currentPage = index),
             itemCount: mockPoolStyles.length,
             itemBuilder: (context, index) {
               final style = mockPoolStyles[index];
-              return GestureDetector(
-                onTap: () => onSelect(style),
-                child: WaterShimmerCard(
-                  height: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          color: Colors.grey[200],
-                          child: Icon(Icons.pool, size: 40, color: AppColors.crystalAquaBlue),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(12.0),
+              final isCurrent = index == _currentPage;
+
+              return AnimatedScale(
+                scale: isCurrent ? 1.0 : 0.9,
+                duration: 300.ms,
+                curve: Curves.easeOutCubic,
+                child: AnimatedOpacity(
+                  opacity: isCurrent ? 1.0 : 0.5,
+                  duration: 300.ms,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: GestureDetector(
+                      onTap: () => widget.onSelect(style),
+                      child: AquaGlassContainer(
+                        padding: EdgeInsets.zero,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              style.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                              maxLines: 1,
+                            Expanded(
+                              flex: 3,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[200],
+                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                                ),
+                                child: Icon(Icons.pool, size: 60, color: AppColors.crystalAquaBlue.withOpacity(0.5)),
+                              ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              style.description,
-                              style: TextStyle(fontSize: 10, color: Colors.grey[600]),
-                              maxLines: 2,
+                            Expanded(
+                              flex: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.all(20.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      style.name,
+                                      style: Theme.of(context).textTheme.displayMedium?.copyWith(fontSize: 20),
+                                      maxLines: 1,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      style.description,
+                                      style: TextStyle(fontSize: 12, color: AppColors.textDark.withOpacity(0.6)),
+                                      maxLines: 2,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ).animate().fadeIn(delay: (index * 100).ms).moveY(begin: 20, end: 0);
+              );
             },
           ),
         ),
+        const SizedBox(height: 40),
       ],
     );
   }
 }
 
-// --- STAGE 3: CUSTOMIZATION ---
+// --- STAGE 3: CUSTOMIZATION (Refactored) ---
 class _Stage3Customization extends StatefulWidget {
   final List<WaterType> waterTypes;
   final Function(WaterType, String, String, double) onGenerate;
@@ -337,8 +435,8 @@ class _Stage3CustomizationState extends State<_Stage3Customization> {
   String _selectedLighting = 'Daylight';
   double _waterClarity = 0.5;
 
-  final List<String> _tiles = ['White Marble', 'Blue Mosaic', 'Sandstone Edge', 'Black Granite'];
-  final List<String> _lighting = ['Daylight', 'Sunset Glow', 'Night LED', 'Party Neon'];
+  final List<String> _tiles = ['White Marble', 'Blue Mosaic', 'Sandstone', 'Granite'];
+  final List<String> _lighting = ['Daylight', 'Sunset', 'Night LED', 'Neon'];
 
   @override
   void initState() {
@@ -348,110 +446,156 @@ class _Stage3CustomizationState extends State<_Stage3Customization> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return ListView(
       padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("Customize Water", style: Theme.of(context).textTheme.displayLarge),
-          const SizedBox(height: 24),
+      children: [
+        Text("Customize Water", style: Theme.of(context).textTheme.displayLarge),
+        const SizedBox(height: 32),
 
-          _buildSectionTitle("Water Type"),
-          SizedBox(
-            height: 100,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.waterTypes.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final type = widget.waterTypes[index];
-                final isSelected = _selectedWater.id == type.id;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedWater = type),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    width: 80,
-                    decoration: BoxDecoration(
-                      color: type.baseColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: isSelected ? Border.all(color: AppColors.crystalAquaBlue, width: 3) : null,
-                      boxShadow: isSelected ? [BoxShadow(color: type.baseColor.withOpacity(0.5), blurRadius: 10)] : [],
+        _buildSectionTitle("Water Type"),
+        SizedBox(
+          height: 120,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: widget.waterTypes.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              final type = widget.waterTypes[index];
+              final isSelected = _selectedWater.id == type.id;
+              return GestureDetector(
+                onTap: () => setState(() => _selectedWater = type),
+                child: AnimatedContainer(
+                  duration: 300.ms,
+                  curve: Curves.easeOutCubic,
+                  width: 100,
+                  transform: Matrix4.identity()..scale(isSelected ? 1.05 : 1.0),
+                  child: AquaGlassContainer(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            color: type.baseColor.withOpacity(0.8),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            type.name.split(' ').first,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              color: isSelected ? AppColors.crystalAquaBlue : AppColors.textDark
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: Center(
-                      child: Text(
-                        type.name,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 32),
+        _buildSectionTitle("Tile Material"),
+        SizedBox(
+          height: 60,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _tiles.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final tile = _tiles[index];
+              final isSelected = _selectedTile == tile;
+              return GestureDetector(
+                onTap: () => setState(() => _selectedTile = tile),
+                child: AquaGlassContainer(
+                  width: 120,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(
+                    child: Text(
+                      tile,
+                      style: TextStyle(
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected ? AppColors.crystalAquaBlue : AppColors.textDark,
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(height: 24),
-          _buildSectionTitle("Tile Material"),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: _tiles.map((tile) {
-              final isSelected = _selectedTile == tile;
-              return ChoiceChip(
-                label: Text(tile),
-                selected: isSelected,
-                selectedColor: AppColors.crystalAquaBlue.withOpacity(0.2),
-                onSelected: (selected) => setState(() => _selectedTile = tile),
+                ),
               );
-            }).toList(),
+            },
           ),
+        ),
 
-          const SizedBox(height: 24),
-          _buildSectionTitle("Lighting Mode"),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: _lighting.map((mode) {
+        const SizedBox(height: 32),
+        _buildSectionTitle("Lighting Mode"),
+        SizedBox(
+          height: 60,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _lighting.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final mode = _lighting[index];
               final isSelected = _selectedLighting == mode;
-              return ChoiceChip(
-                label: Text(mode),
-                selected: isSelected,
-                selectedColor: AppColors.sunlightGold.withOpacity(0.2),
-                onSelected: (selected) => setState(() => _selectedLighting = mode),
+              return GestureDetector(
+                onTap: () => setState(() => _selectedLighting = mode),
+                child: AquaGlassContainer(
+                  width: 100,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Center(
+                    child: Text(
+                      mode,
+                      style: TextStyle(
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected ? AppColors.crystalAquaBlue : AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                ),
               );
-            }).toList(),
+            },
           ),
+        ),
 
-          const SizedBox(height: 24),
-          _buildSectionTitle("Water Clarity"),
-          Slider(
+        const SizedBox(height: 32),
+        _buildSectionTitle("Water Clarity"),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: AppColors.crystalAquaBlue,
+            inactiveTrackColor: Colors.grey[300],
+            thumbColor: Colors.white,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12, elevation: 4),
+          ),
+          child: Slider(
             value: _waterClarity,
             onChanged: (val) => setState(() => _waterClarity = val),
-            activeColor: AppColors.crystalAquaBlue,
           ),
-          Center(child: Text(_waterClarity < 0.3 ? "Calm" : _waterClarity > 0.7 ? "Sparkling" : "Balanced")),
+        ),
 
-          const SizedBox(height: 40),
-          Center(
-            child: WaveAnimatedButton(
-              text: "Generate",
-              onTap: () => widget.onGenerate(_selectedWater, _selectedTile, _selectedLighting, _waterClarity),
-            ),
+        const SizedBox(height: 48),
+        Center(
+          child: WaveAnimatedButton(
+            text: "Generate",
+            onTap: () => widget.onGenerate(_selectedWater, _selectedTile, _selectedLighting, _waterClarity),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 40),
+      ],
     );
   }
 
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
     );
   }
 }
 
-// --- STAGE 4: TRANSFORMATION ---
+// --- STAGE 4: TRANSFORMATION (Refactored) ---
 class _Stage4Transformation extends StatefulWidget {
   final VoidCallback onComplete;
   const _Stage4Transformation({Key? key, required this.onComplete}) : super(key: key);
@@ -462,7 +606,6 @@ class _Stage4Transformation extends StatefulWidget {
 
 class _Stage4TransformationState extends State<_Stage4Transformation> {
   String _status = "Simulating water physics...";
-  double _progress = 0.0;
 
   @override
   void initState() {
@@ -471,53 +614,65 @@ class _Stage4TransformationState extends State<_Stage4Transformation> {
   }
 
   void _startSimulation() async {
+    await Future.delayed(const Duration(milliseconds: 1500));
+    if (mounted) setState(() { _status = "Balancing sunlight reflections..."; });
+
+    await Future.delayed(const Duration(milliseconds: 1500));
+    if (mounted) setState(() { _status = "Optimizing tile refraction..."; });
+
+    await Future.delayed(const Duration(milliseconds: 1500));
+    if (mounted) setState(() { _status = "Finalizing render..."; });
+
     await Future.delayed(const Duration(milliseconds: 1000));
-    if (mounted) setState(() { _status = "Balancing sunlight reflections..."; _progress = 0.3; });
-
-    await Future.delayed(const Duration(milliseconds: 1200));
-    if (mounted) setState(() { _status = "Optimizing tile refraction..."; _progress = 0.6; });
-
-    await Future.delayed(const Duration(milliseconds: 1000));
-    if (mounted) setState(() { _status = "Finalizing render..."; _progress = 0.9; });
-
-    await Future.delayed(const Duration(milliseconds: 800));
     if (mounted) {
-      setState(() { _progress = 1.0; });
       widget.onComplete();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(
-            color: AppColors.crystalAquaBlue,
-            strokeWidth: 6,
-          ),
-          const SizedBox(height: 30),
-          Text(
-            _status,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.textDark,
-              fontWeight: FontWeight.w300,
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Abyssal Wave Background
+        Container(
+          color: AppColors.deepOceanBlue,
+        ).animate(onPlay: (c) => c.repeat(reverse: true))
+         .shimmer(duration: 3.seconds, color: AppColors.crystalAquaBlue.withOpacity(0.1)),
+
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Breathing Circle
+            Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [AppColors.crystalAquaBlue.withOpacity(0.4), Colors.transparent],
+                ),
+              ),
+            ).animate(onPlay: (c) => c.repeat(reverse: true))
+             .scale(begin: const Offset(1, 1), end: const Offset(1.5, 1.5), duration: 2.seconds),
+
+            const SizedBox(height: 40),
+
+            AnimatedSwitcher(
+              duration: 500.ms,
+              child: Text(
+                _status,
+                key: ValueKey(_status),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w300,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ),
-          ).animate().fadeIn(),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: LinearProgressIndicator(
-              value: _progress,
-              backgroundColor: Colors.grey[200],
-              color: AppColors.crystalAquaBlue,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

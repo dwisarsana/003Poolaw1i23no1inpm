@@ -30,7 +30,7 @@ class _WaveAnimatedButtonState extends State<WaveAnimatedButton>
       duration: const Duration(milliseconds: 200),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -63,29 +63,55 @@ class _WaveAnimatedButtonState extends State<WaveAnimatedButton>
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
           decoration: BoxDecoration(
-            gradient: AppColors.aquaGradient,
-            borderRadius: BorderRadius.circular(30),
+            gradient: const LinearGradient(
+              colors: [AppColors.crystalAquaBlue, Color(0xFF00B0FF)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(40),
             boxShadow: [
               BoxShadow(
-                color: AppColors.crystalAquaBlue.withOpacity(0.4),
-                blurRadius: 20,
+                color: AppColors.crystalAquaBlue.withOpacity(0.5),
+                blurRadius: 25,
                 offset: const Offset(0, 10),
+                spreadRadius: 1,
+              ),
+              BoxShadow(
+                color: Colors.white.withOpacity(0.2),
+                blurRadius: 10,
+                offset: const Offset(0, -5),
               ),
             ],
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
+              // Liquid Shine Overlay
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withOpacity(0.3),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
               Text(
-                widget.text,
+                widget.text.toUpperCase(),
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1.5,
                 ),
               ),
             ],
@@ -95,9 +121,9 @@ class _WaveAnimatedButtonState extends State<WaveAnimatedButton>
       .animate(onPlay: (controller) => controller.repeat(reverse: true))
       .moveY(
         begin: widget.isFloating ? 0 : 0,
-        end: widget.isFloating ? -5 : 0,
+        end: widget.isFloating ? -8 : 0,
         curve: Curves.easeInOut,
-        duration: 2000.ms
+        duration: 3000.ms
       ),
     );
   }

@@ -58,36 +58,46 @@ class _InfinityComparisonSliderState extends State<InfinityComparisonSlider> {
 
                 // Handle Line
                 Positioned(
-                  left: (width * _splitPercent) - 1.5,
+                  left: (width * _splitPercent) - 2, // Slightly thicker line
                   top: 0,
                   bottom: 0,
                   child: Container(
-                    width: 3,
-                    color: Colors.white,
+                    width: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 4,
+                          offset: const Offset(1, 0),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
-                // Handle Circle
+                // Glass Pill Handle
                 Positioned(
-                   left: (width * _splitPercent) - 15,
-                   top: (widget.height / 2) - 15,
+                   left: (width * _splitPercent) - 16,
+                   top: (widget.height / 2) - 30,
                    child: Container(
-                        width: 30,
-                        height: 30,
+                        width: 32,
+                        height: 60,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.crystalAquaBlue,
+                          borderRadius: BorderRadius.circular(16),
+                          color: Colors.white.withOpacity(0.2), // Semi-transparent
                           border: Border.all(color: Colors.white, width: 2),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.2),
-                              blurRadius: 4,
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
                         child: const Icon(
                           Icons.compare_arrows,
-                          size: 16,
+                          size: 20,
                           color: Colors.white,
                         ),
                       ),

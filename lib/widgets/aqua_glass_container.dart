@@ -22,31 +22,37 @@ class AquaGlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(24);
+
     return ClipRRect(
-      borderRadius: borderRadius ?? BorderRadius.circular(20),
+      borderRadius: effectiveBorderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           width: width,
           height: height,
-          padding: padding ?? const EdgeInsets.all(16),
+          padding: padding ?? const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            borderRadius: borderRadius ?? BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.2),
-              width: 1.5,
-            ),
+            borderRadius: effectiveBorderRadius,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppColors.crystalAquaBlue.withOpacity(0.1),
-                Colors.white.withOpacity(0.05),
+                AppColors.crystalAquaBlue.withOpacity(0.12),
+                Colors.white.withOpacity(0.08),
               ],
             ),
             boxShadow: [
+              // Glow Halo
               BoxShadow(
-                color: AppColors.deepOceanBlue.withOpacity(0.1),
+                color: AppColors.crystalAquaBlue.withOpacity(0.15),
+                blurRadius: 30,
+                spreadRadius: -5,
+                offset: const Offset(0, 15),
+              ),
+              // Depth Shadow
+              BoxShadow(
+                color: AppColors.deepOceanBlue.withOpacity(0.2),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -54,24 +60,48 @@ class AquaGlassContainer extends StatelessWidget {
           ),
           child: Stack(
             children: [
+              // Caustic Border (Simulated with Inner Container)
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: effectiveBorderRadius,
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.25),
+                      width: 1.5,
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      stops: const [0.0, 0.4, 1.0],
+                      colors: [
+                        Colors.white.withOpacity(0.4),
+                        Colors.white.withOpacity(0.1),
+                        Colors.white.withOpacity(0.05),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
               if (hasReflection)
-                Positioned.fill(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: FractionallySizedBox(
-                      heightFactor: 0.4,
-                      widthFactor: 1.0,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.1),
-                              Colors.white.withValues(alpha: 0.0),
-                            ],
-                          ),
-                        ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: (height != null) ? height! * 0.4 : 60,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withOpacity(0.2),
+                          Colors.white.withOpacity(0.0),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.only(
+                        topLeft: effectiveBorderRadius.topLeft,
+                        topRight: effectiveBorderRadius.topRight,
                       ),
                     ),
                   ),

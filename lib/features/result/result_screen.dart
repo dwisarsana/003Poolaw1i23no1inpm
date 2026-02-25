@@ -23,12 +23,16 @@ class _ResultScreenState extends State<ResultScreen> {
       'water_type': StorageService().getString(StorageService.keySelectedWaterType) ?? 'Unknown',
       'lighting_mode': StorageService().getString(StorageService.keyLightingMode) ?? 'Daylight',
       'timestamp': DateTime.now().toIso8601String(),
-      'imageUrl': 'assets/mock/result_1.jpg', // Mock
+      'imageUrl': 'assets/mock/result_1.jpg',
     };
     StorageService().saveHistoryItem(item);
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Saved to Lagoon Archive")),
+      const SnackBar(
+        content: Text("Saved to Lagoon Archive"),
+        backgroundColor: AppColors.deepOceanBlue,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -38,18 +42,40 @@ class _ResultScreenState extends State<ResultScreen> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
+        elevation: 0,
+        leading: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.2),
+            shape: BoxShape.circle,
+          ),
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
         actions: [
-          IconButton(
-            icon: Icon(_saved ? Icons.check : Icons.save_alt, color: Colors.white),
-            onPressed: _saved ? null : _saveToHistory,
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: Icon(_saved ? Icons.check : Icons.save_alt, color: Colors.white),
+              onPressed: _saved ? null : _saveToHistory,
+            ),
           ),
-          IconButton(
-            icon: const Icon(Icons.share, color: Colors.white),
-            onPressed: () {},
+          Container(
+            margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.share, color: Colors.white),
+              onPressed: () {},
+            ),
           ),
         ],
       ),
@@ -78,11 +104,11 @@ class _ResultScreenState extends State<ResultScreen> {
           // Bottom Glass Card
           Positioned(
             bottom: 40,
-            left: 20,
-            right: 20,
+            left: 24,
+            right: 24,
             child: AquaGlassContainer(
-              height: 200,
-              padding: const EdgeInsets.all(20),
+              height: 220,
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -90,17 +116,18 @@ class _ResultScreenState extends State<ResultScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "Result Details",
+                        "Transformation Complete",
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: AppColors.textDark,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const Icon(Icons.info_outline, color: AppColors.crystalAquaBlue),
+                      const Icon(Icons.auto_awesome, color: AppColors.sunlightGold),
                     ],
                   ),
-                  const Divider(color: Colors.black12),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16),
+                  const Divider(color: Colors.black12, height: 1),
+                  const SizedBox(height: 16),
                   _buildDetailRow("Style", StorageService().getString(StorageService.keySelectedPoolStyle) ?? "Custom"),
                   _buildDetailRow("Water", StorageService().getString(StorageService.keySelectedWaterType) ?? "Clear"),
                   _buildDetailRow("Lighting", StorageService().getString(StorageService.keyLightingMode) ?? "Daylight"),
@@ -115,7 +142,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ],
               ),
-            ).animate().slideY(begin: 1.0, end: 0.0, duration: 600.ms, curve: Curves.easeOutBack),
+            ).animate().slideY(begin: 1.0, end: 0.0, duration: 800.ms, curve: Curves.easeOutBack),
           ),
         ],
       ),
@@ -128,8 +155,19 @@ class _ResultScreenState extends State<ResultScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: AppColors.textDark.withOpacity(0.6))),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              color: AppColors.textDark.withOpacity(0.5),
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.0
+            )
+          ),
+          Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)
+          ),
         ],
       ),
     );
